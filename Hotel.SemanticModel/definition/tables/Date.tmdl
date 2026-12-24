@@ -1,0 +1,30 @@
+table 'Date'
+	dataCategory: Time
+
+	column 'Date'
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: Date
+		isKey
+		formatString: yyyy-mm-dd
+
+	column Year
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Year
+
+	column 'Year Month'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Year Month
+
+	partition 'Date' = m
+		mode: import
+		source =
+				let
+					Dates = List.Dates(#date(2015, 1, 1), 1096, #duration(1, 0, 0, 0)),
+					T = Table.FromList(Dates, Splitter.SplitByNothing(), type table [Date = date]),
+					Y = Table.AddColumn(T, "Year", each Date.Year([Date]), Int64.Type),
+					YM = Table.AddColumn(Y, "Year Month", each Date.ToText([Date], "yyyy-MM"), type text)
+				in
+					YM

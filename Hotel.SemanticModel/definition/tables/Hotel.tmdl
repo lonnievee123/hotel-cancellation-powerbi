@@ -1,0 +1,16 @@
+table Hotel
+
+	column Hotel
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Hotel
+		isKey
+
+	partition Hotel = m
+		mode: import
+		source =
+				let
+					Values = List.Distinct(Table.Column(CleanBookings, "hotel")),
+					T = Table.FromList(Values, Splitter.SplitByNothing(), type table [#"Hotel" = text])
+				in
+					T

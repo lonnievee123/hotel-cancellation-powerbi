@@ -1,0 +1,16 @@
+relationship date
+	fromColumn: Bookings.'Arrival Date'
+	toColumn: 'Date'.Date
+
+relationship hotel
+	fromColumn: Bookings.Hotel
+	toColumn: Hotel.Hotel
+
+relationship segment
+	fromColumn: Bookings.'Market Segment'
+	toColumn: 'Market Segment'.'Market Segment'
+
+relationship channel
+	fromColumn: Bookings.Channel
+	toColumn: Channel.Channel
+

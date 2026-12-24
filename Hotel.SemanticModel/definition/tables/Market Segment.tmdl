@@ -1,0 +1,16 @@
+table 'Market Segment'
+
+	column 'Market Segment'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Market Segment
+		isKey
+
+	partition 'Market Segment' = m
+		mode: import
+		source =
+				let
+					Values = List.Distinct(Table.Column(CleanBookings, "market_segment")),
+					T = Table.FromList(Values, Splitter.SplitByNothing(), type table [#"Market Segment" = text])
+				in
+					T

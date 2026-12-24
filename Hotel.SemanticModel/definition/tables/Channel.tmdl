@@ -1,0 +1,16 @@
+table Channel
+
+	column Channel
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Channel
+		isKey
+
+	partition Channel = m
+		mode: import
+		source =
+				let
+					Values = List.Distinct(Table.Column(CleanBookings, "distribution_channel")),
+					T = Table.FromList(Values, Splitter.SplitByNothing(), type table [#"Channel" = text])
+				in
+					T

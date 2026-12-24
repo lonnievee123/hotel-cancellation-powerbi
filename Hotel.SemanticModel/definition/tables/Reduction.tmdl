@@ -1,0 +1,16 @@
+table Reduction
+
+	column Reduction
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Reduction
+		formatString: 0%
+
+	partition Reduction = m
+		mode: import
+		source =
+				let
+					Values = List.Transform({0..10}, each _ * 0.05),
+					T = Table.FromList(Values, Splitter.SplitByNothing(), type table [Reduction = number])
+				in
+					T

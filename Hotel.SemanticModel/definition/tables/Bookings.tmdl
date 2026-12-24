@@ -1,0 +1,119 @@
+table Bookings
+
+	measure 'Total Bookings' = COUNTROWS ( Bookings )
+		formatString: #,0
+
+	measure 'Canceled Bookings' = CALCULATE ( COUNTROWS ( Bookings ), Bookings[Is Canceled] = 1 )
+		formatString: #,0
+
+	measure 'Cancellation Rate' = DIVIDE ( [Canceled Bookings], [Total Bookings] )
+		formatString: 0.0%
+
+	measure 'Booked Value' = SUMX ( Bookings, Bookings[ADR] * Bookings[Total Nights] )
+		formatString: €#,0
+
+	measure 'Canceled Value' = CALCULATE ( [Booked Value], Bookings[Is Canceled] = 1 )
+		formatString: €#,0
+
+	measure 'Target Group Canceled Value' =
+			CALCULATE (
+				[Canceled Value],
+				KEEPFILTERS ( Bookings[Deposit Type] = "No Deposit" ),
+				KEEPFILTERS ( 'Market Segment'[Market Segment] = "Online TA" ),
+				KEEPFILTERS ( Bookings[Lead Time] > 90 )
+			)
+		formatString: €#,0
+
+	measure 'Potential Value Retained' = [Target Group Canceled Value] * SELECTEDVALUE ( Reduction[Reduction], 0.1 )
+		formatString: €#,0
+
+	column 'Is Canceled'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Is Canceled
+
+	column 'Lead Time'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Lead Time
+
+	column 'Lead Time Band'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Lead Time Band
+		sortByColumn: 'Lead Time Order'
+
+	column 'Lead Time Order'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Lead Time Order
+		isHidden
+
+	column 'Deposit Type'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Deposit Type
+
+	column 'Customer Type'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Customer Type
+
+	column 'Repeat Guest'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Repeat Guest
+
+	column 'Previous Cancellations'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Previous Cancellations
+
+	column 'Special Requests'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Special Requests
+
+	column ADR
+		dataType: double
+		summarizeBy: none
+		sourceColumn: ADR
+
+	column 'Total Nights'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Total Nights
+
+	column 'Arrival Date'
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: Arrival Date
+		isHidden
+		formatString: yyyy-mm-dd
+
+	column Hotel
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Hotel
+		isHidden
+
+	column 'Market Segment'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Market Segment
+		isHidden
+
+	column Channel
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Channel
+		isHidden
+
+	partition Bookings = m
+		mode: import
+		source =
+				let
+					Source = Table.SelectColumns(CleanBookings, {"is_canceled", "lead_time", "Lead Time Band", "Lead Time Order", "deposit_type", "customer_type", "is_repeated_guest", "previous_cancellations", "total_of_special_requests", "adr", "Total Nights", "Arrival Date", "hotel", "market_segment", "distribution_channel"}),
+					Renamed = Table.RenameColumns(Source, {{"is_canceled", "Is Canceled"}, {"lead_time", "Lead Time"}, {"deposit_type", "Deposit Type"}, {"customer_type", "Customer Type"}, {"is_repeated_guest", "Repeat Guest"}, {"previous_cancellations", "Previous Cancellations"}, {"total_of_special_requests", "Special Requests"}, {"adr", "ADR"}, {"hotel", "Hotel"}, {"market_segment", "Market Segment"}, {"distribution_channel", "Channel"}})
+				in
+					Renamed
